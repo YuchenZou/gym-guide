@@ -6,16 +6,16 @@
 .weight-heading{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 12px}
 .weight-heading h4{font-size:1rem;margin:0}
 .weight-latest{font-size:.85rem;color:#426133;font-weight:600}
-.weight-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:10px 0 8px}
-.weight-fields label{display:block;font-size:.85rem;font-weight:600;min-width:0}
-.weight-fields input{display:block;width:100%;min-width:0;height:44px;margin-top:4px;padding:8px;border:1px solid #afc0b5;border-radius:7px;background:#fff;color:var(--ink);font-family:inherit;font-size:16px;line-height:1.25}
-.weight-fields input[type=date]{-webkit-appearance:none;appearance:none;text-align:left}
-.weight-fields input:focus-visible{outline:3px solid #407aa3;outline-offset:2px}
-.weight-actions{margin-top:8px;display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
-.weight-save{flex:1;padding:9px 14px;border:1px solid var(--ink);border-radius:7px;background:var(--ink);color:#fff;font-weight:650;min-height:42px}
-.weight-delete{border:0;background:transparent;color:#805447;text-decoration:underline;text-underline-offset:3px;font-size:.85rem;padding:9px 0}
-.weight-hint,.weight-status{font-size:.82rem;color:var(--muted);margin-top:6px}
-.weight-status{color:#426133}
+.weight-entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:9px}
+.weight-input{display:flex;align-items:center;min-width:0;overflow:hidden;border:1px solid #afc0b5;border-radius:7px;background:#fff}
+.weight-input:focus-within{outline:3px solid #407aa3;outline-offset:2px}
+.weight-input input{flex:1;min-width:0;width:100%;height:42px;padding:8px 10px;border:0;outline:0;background:transparent;color:var(--ink);font:inherit;font-size:16px}
+.weight-input span{padding-right:11px;color:var(--muted);font-size:.9rem}
+.weight-save{padding:9px 22px;border:1px solid var(--ink);border-radius:7px;background:var(--ink);color:#fff;font-weight:650;min-height:44px}
+.weight-edit-actions{display:flex;justify-content:flex-end;gap:16px;margin-top:5px}
+.weight-edit-actions button{border:0;background:transparent;color:#305745;text-decoration:underline;text-underline-offset:3px;font-size:.85rem;padding:6px 0}
+.weight-edit-actions .weight-delete{color:#805447}
+.weight-status{font-size:.82rem;color:#426133;margin-top:6px}
 .weight-status[data-error=true]{color:#a33b34}
 .weight-status:empty{display:none}
 .weight-history{border-top:1px solid #dce5d7;margin-top:10px}
@@ -33,38 +33,35 @@
 .history-table th:last-child,.history-table td:last-child{text-align:right}
 .history-date{border:0;background:none;color:#305745;text-decoration:underline;text-underline-offset:3px;padding:3px 0}
 .row .weight-note:empty{display:none}.row .weight-note{display:block;margin:2px 0 0;color:#426133;font-weight:600;font-size:.82rem}
-@media(max-width:360px){.weight-fields{grid-template-columns:1fr}.weight-panel{padding:10px}}
+@media(max-width:360px){.weight-panel{padding:10px}.weight-save{padding-left:17px;padding-right:17px}}
 </style></head><body><header><div class="plate" aria-hidden="true"><i class="hub"></i></div><div class="wrap head"><div class="tag">8 周增肌计划</div><h1>四天训练手册</h1><p class="sub">上身形体优先 · 每次 50–60 分钟</p></div></header><main class="wrap"><nav class="tabs" aria-label="选择训练日" id="tabs"></nav><div class="section-head"><h2 id="daytitle"></h2><span class="meta" id="count"></span></div><div class="layout"><section class="panel list" id="list" aria-label="当天动作"></section><section class="panel viewer" id="viewer" aria-label="所选动作演示"><div class="vhead"><h3 id="title"></h3><span class="muscle" id="muscle"></span></div>
 <section class="weight-panel" aria-label="训练重量记录">
   <div class="weight-heading">
-    <h4>训练重量</h4>
+    <h4 id="weight-title">训练重量</h4>
     <span class="weight-latest" id="weight-latest"></span>
   </div>
   <form id="weight-form">
-    <div class="weight-fields">
-      <label for="weight-date">训练日期
-        <input type="date" id="weight-date" required>
+    <div class="weight-entry">
+      <label class="weight-input">
+        <input type="number" id="weight-value" aria-label="训练重量（千克）" inputmode="decimal" min="0" max="1000" step="0.01" placeholder="输入重量" required>
+        <span aria-hidden="true">kg</span>
       </label>
-      <label for="weight-value">重量 (kg)
-        <input type="number" id="weight-value" inputmode="decimal" min="0" max="1000" step="0.01" placeholder="输入重量" required>
-      </label>
+      <button class="weight-save" type="submit">保存</button>
     </div>
-    <p class="weight-hint" id="weight-unit"></p>
-    <p class="weight-hint" id="weight-hint"></p>
-    <div class="weight-actions">
-      <button class="weight-save" type="submit">保存重量</button>
-      <button class="weight-delete" id="weight-delete" type="button" hidden>删除当天记录</button>
+    <div class="weight-edit-actions" id="weight-edit-actions" hidden>
+      <button id="weight-cancel" type="button">取消</button>
+      <button class="weight-delete" id="weight-delete" type="button">删除记录</button>
     </div>
     <p class="weight-status" id="weight-status" role="status"></p>
   </form>
   <details class="weight-history">
-    <summary>查看重量历史曲线 <span class="history-count" id="history-count"></span></summary>
+    <summary>历史曲线 <span class="history-count" id="history-count"></span></summary>
     <div class="weight-history-body">
       <p class="history-stats" id="history-stats"></p>
       <div class="weight-chart" id="weight-chart"></div>
       <div class="history-table-wrap" id="history-table-wrap" hidden>
         <table class="history-table">
-          <thead><tr><th scope="col">训练日期（点击可修改）</th><th scope="col">重量 (kg)</th></tr></thead>
+          <thead><tr><th scope="col">日期</th><th scope="col">重量 (kg)</th></tr></thead>
           <tbody id="history-rows"></tbody>
         </table>
       </div>
@@ -141,6 +138,7 @@ let reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const weightPrefix = 'gym-guide.weight.v1:';
 const weightLabel = new Intl.NumberFormat('zh-CN', {maximumFractionDigits: 2});
 const oneDay = 86400000;
+let editingWeightDate = null;
 
 function todayDate() {
   const now = new Date();
@@ -193,7 +191,7 @@ function latestRecord(records) {
 function renderWeightChart(records) {
   const chart = $('weight-chart');
   if (!records.length) {
-    chart.innerHTML = '<p class="history-empty">暂无重量记录，保存重量后即可查看曲线。</p>';
+    chart.innerHTML = '<p class="history-empty">暂无记录</p>';
     return;
   }
 
@@ -266,8 +264,9 @@ function renderWeightHistory(records) {
     dateButton.className = 'history-date';
     dateButton.type = 'button';
     dateButton.textContent = record.date;
+    dateButton.setAttribute('aria-label', '编辑 ' + record.date + ' 的重量记录');
     dateButton.onclick = () => {
-      $('weight-date').value = record.date;
+      editingWeightDate = record.date;
       setWeightStatus();
       renderWeightForm();
       $('weight-value').focus();
@@ -281,12 +280,13 @@ function renderWeightHistory(records) {
 }
 
 function renderWeightNotes() {
+  const date = todayDate();
   document.querySelectorAll('#list .row').forEach((row, index) => {
     const note = row.querySelector('.weight-note');
     const exercise = days[day][3][index][0];
     try {
       const records = readWeightHistory(exercise, day);
-      const saved = records.find(record => record.date === $('weight-date').value);
+      const saved = records.find(record => record.date === date);
       const latest = latestRecord(records);
       note.textContent = saved ? '已记录 ' + weightLabel.format(saved.weight) + ' kg' :
         latest ? '最近 ' + weightLabel.format(latest.weight) + ' kg' : '';
@@ -297,13 +297,10 @@ function renderWeightNotes() {
 }
 
 function renderWeightForm() {
-  $('weight-unit').textContent = key === 'bench' ? '含杆总重量 · ' + days[day][0] + '卧推单独记录' :
-    ['incline','raise','rdl'].includes(key) ? '记录单只哑铃重量' :
-    '按同一台器械的配重或加片总重量记录';
+  $('weight-title').textContent = editingWeightDate ? '编辑 ' + editingWeightDate : '训练重量';
   $('weight-value').value = '';
-  $('weight-delete').hidden = true;
+  $('weight-edit-actions').hidden = !editingWeightDate;
   $('weight-latest').textContent = '';
-  $('weight-hint').textContent = '填写本次实际工作组重量。';
 
   let records;
   try {
@@ -311,47 +308,41 @@ function renderWeightForm() {
   } catch {
     renderWeightHistory([]);
     $('history-count').textContent = '无法读取';
-    $('weight-chart').innerHTML = '<p class="history-empty">无法读取浏览器中的重量历史。</p>';
+    $('weight-chart').innerHTML = '<p class="history-empty">无法读取重量历史。</p>';
     setWeightStatus('浏览器存储不可用，请检查设置后重试。', true);
     renderWeightNotes();
     return;
   }
 
-  const latest = latestRecord(records);
-  const date = $('weight-date').value;
+  const date = editingWeightDate || todayDate();
   const saved = records.find(record => record.date === date);
   const previous = latestRecord(records.filter(record => record.date < date));
-  if (latest) {
-    $('weight-latest').textContent = '最近 ' + weightLabel.format(latest.weight) +
-      ' kg · ' + latest.date.slice(5);
+  if (!editingWeightDate) {
+    if (saved) {
+      $('weight-latest').textContent = '今日 ' + weightLabel.format(saved.weight) + ' kg';
+    } else if (previous) {
+      $('weight-latest').textContent = '上次 ' + weightLabel.format(previous.weight) + ' kg';
+    }
   }
-  if (saved) {
-    $('weight-value').value = String(saved.weight);
-    $('weight-delete').hidden = false;
-    $('weight-hint').textContent = '该日期已有记录，重新保存可修改。';
-  } else if (previous) {
-    $('weight-value').value = String(previous.weight);
-    $('weight-hint').textContent = '已填入上次重量，确认本次实际重量后保存。';
-  }
+  if (saved || previous) $('weight-value').value = String((saved || previous).weight);
 
   renderWeightHistory(records);
   renderWeightNotes();
 }
 
-$('weight-date').value = todayDate();
-$('weight-date').max = todayDate();
-$('weight-date').onchange = () => {
+$('weight-cancel').onclick = () => {
+  editingWeightDate = null;
   setWeightStatus();
   renderWeightForm();
 };
 
 $('weight-form').onsubmit = event => {
   event.preventDefault();
-  const date = $('weight-date').value;
+  const date = editingWeightDate || todayDate();
   const rawWeight = $('weight-value').value.trim();
   const weight = Number(rawWeight);
   if (!validRecordDate(date) || date > todayDate()) {
-    setWeightStatus('请选择有效的训练日期。', true);
+    setWeightStatus('记录日期无效。', true);
     return;
   }
   if (rawWeight === '' || !Number.isFinite(weight) || weight < 0 || weight > 1000) {
@@ -359,20 +350,32 @@ $('weight-form').onsubmit = event => {
     return;
   }
   try {
+    const reference = latestRecord(readWeightHistory(key, day).filter(record => record.date <= date));
+    if (reference) {
+      const change = Math.abs(weight - reference.weight);
+      // Confirm large relative changes while allowing small routine adjustments.
+      const largeChange = reference.weight === 0 ? change >= 10 :
+        change >= 2 && change / reference.weight >= 0.25;
+      if (largeChange && !confirm('之前 ' + weightLabel.format(reference.weight) +
+        ' kg，本次 ' + weightLabel.format(weight) + ' kg。\n重量变化较大，确认保存？')) {
+        setWeightStatus('已取消保存');
+        return;
+      }
+    }
     localStorage.setItem(weightStorageKey(key, day, date), String(weight));
   } catch {
     setWeightStatus('保存失败，请检查浏览器存储设置。', true);
     return;
   }
+  editingWeightDate = null;
   setWeightStatus();
   renderWeightForm();
-  if ($('weight-status').dataset.error !== 'true') {
-    setWeightStatus('已保存 ' + date + ' · ' + weightLabel.format(weight) + ' kg');
-  }
+  if ($('weight-status').dataset.error !== 'true') setWeightStatus('已保存');
 };
 
 $('weight-delete').onclick = () => {
-  const date = $('weight-date').value;
+  const date = editingWeightDate;
+  if (!date) return;
   if (!confirm('删除 ' + date + ' 的重量记录？')) return;
   try {
     localStorage.removeItem(weightStorageKey(key, day, date));
@@ -380,9 +383,10 @@ $('weight-delete').onclick = () => {
     setWeightStatus('删除失败，请检查浏览器存储设置。', true);
     return;
   }
+  editingWeightDate = null;
   setWeightStatus();
   renderWeightForm();
-  if ($('weight-status').dataset.error !== 'true') setWeightStatus('已删除该日期的记录。');
+  if ($('weight-status').dataset.error !== 'true') setWeightStatus('已删除');
 };
 
 function svg(){const view=key==='fly'?'俯视':key==='raise'?'正面':'侧面';return '<svg viewBox="0 0 320 190" role="img" aria-label="'+ex[key][0]+'动作轨迹，'+view+'"><defs><pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#e7ece6" stroke-width="0.8"/></pattern></defs><rect width="320" height="190" fill="url(#grid)"/><path d="M36 174H284" stroke="#d0d9d3"/><text x="12" y="18" fill="#61706b" font-size="10">'+view+'示意</text><g id="bodyArt"></g></svg>'}
@@ -394,6 +398,6 @@ const sw=document.createElement('button');sw.id='switch';sw.type='button';$('sou
 const msg=document.createElement('div');msg.id='msg';msg.className='meta';msg.setAttribute('aria-live','polite');$('cue').before(msg);
 $('toggle').onclick=()=>{playing=!playing;diagram(false)};
 function selectDay(d){day=d;chosen=0;document.querySelectorAll('#tabs button').forEach((b,i)=>b.setAttribute('aria-pressed',i===d));const item=days[day];$('daytitle').textContent=item[1]+' · '+item[2];$('count').textContent=item[3].length+' 个动作';$('list').replaceChildren();item[3].forEach(([k,sets,reps,rest],i)=>{let b=document.createElement('button');b.type='button';b.className='row';b.innerHTML='<span class="num">'+String(i+1).padStart(2,'0')+'</span><span><strong>'+ex[k][0]+'</strong><small>'+sets+' × '+reps+' · 休息 '+rest+'</small><small class="weight-note"></small></span><span class="indicator" aria-hidden="true"></span>';b.onclick=()=>{selectExercise(i);if(window.matchMedia('(max-width:720px)').matches)$('viewer').scrollIntoView({behavior:reduce?'instant':'smooth',block:'nearest'})};$('list').append(b)});selectExercise(0)}
-function selectExercise(i){chosen=i;key=days[day][3][i][0];const [name,muscle,url,cue]=ex[key];document.querySelectorAll('.row').forEach((b,n)=>{b.classList.toggle('active',n===i);b.setAttribute('aria-pressed',n===i);b.querySelector('.indicator').textContent=n===i?'●':''});$('title').textContent=name;$('muscle').textContent=muscle;$('source').href=url.startsWith('https:')?url:'https://www.strengthlog.com/'+url+'/';$('cue').innerHTML='<b>动作要点</b><ul>'+cue.map((text,i)=>'<li><b>'+['准备与器械调整','发力阶段','回程与控制','常见错误'][i]+'</b>'+text+'</li>').join('')+'</ul>'+(day===2&&key==='bench'?'<p>周四重量与周一分别记录。</p>':'');$('msg').textContent='';playing=!reduce;diagram();setWeightStatus();renderWeightForm()}
+function selectExercise(i){chosen=i;key=days[day][3][i][0];const [name,muscle,url,cue]=ex[key];document.querySelectorAll('.row').forEach((b,n)=>{b.classList.toggle('active',n===i);b.setAttribute('aria-pressed',n===i);b.querySelector('.indicator').textContent=n===i?'●':''});$('title').textContent=name;$('muscle').textContent=muscle;$('source').href=url.startsWith('https:')?url:'https://www.strengthlog.com/'+url+'/';$('cue').innerHTML='<b>动作要点</b><ul>'+cue.map((text,i)=>'<li><b>'+['准备与器械调整','发力阶段','回程与控制','常见错误'][i]+'</b>'+text+'</li>').join('')+'</ul>';$('msg').textContent='';playing=!reduce;diagram();editingWeightDate=null;setWeightStatus();renderWeightForm()}
 days.forEach(([week,label],d)=>{const b=document.createElement('button');b.type='button';b.innerHTML='<b>'+week+'</b><span>'+label+'</span>';b.onclick=()=>selectDay(d);$('tabs').append(b)});selectDay(0);
 </script></body></html>
